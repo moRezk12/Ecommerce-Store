@@ -1,0 +1,164 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900">Products Inventory</h1>
+      <p class="text-sm text-slate-500">Create, edit, price, and manage catalog stock</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <input
+        type="search"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Search SKU or name..."
+        class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs outline-none focus:border-indigo-500"
+      />
+      <button
+        type="button"
+        (click)="openCreate()"
+        class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700"
+      >
+        + Add Product
+      </button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <form (ngSubmit)="saveProduct()" class="rounded-3xl border border-indigo-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">
+          {{ editingId() ? 'Edit Product' : 'Create New Product' }}
+        </h2>
+        <button type="button" (click)="showForm.set(false)" class="text-xs font-bold text-slate-400 hover:text-slate-700">
+          Cancel
+        </button>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Product Name *</label>
+          <input type="text" name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">SKU *</label>
+          <input type="text" name="sku" [ngModel]="sku()" (ngModelChange)="sku.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Category</label>
+          <select name="categoryId" [ngModel]="categoryId()" (ngModelChange)="categoryId.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            @for (cat of categoryService.categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Brand</label>
+          <select name="brandId" [ngModel]="brandId()" (ngModelChange)="brandId.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            @for (b of categoryService.brands(); track b.id) {
+              <option [value]="b.id">{{ b.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Price ($)</label>
+          <input type="number" name="price" [ngModel]="price()" (ngModelChange)="price.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Compare-At Price ($)</label>
+          <input type="number" name="compareAtPrice" [ngModel]="compareAtPrice()" (ngModelChange)="compareAtPrice.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Stock Qty</label>
+          <input type="number" name="stock" [ngModel]="stock()" (ngModelChange)="stock.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs font-semibold text-slate-700">Short Description</label>
+          <input type="text" name="shortDescription" [ngModel]="shortDescription()" (ngModelChange)="shortDescription.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-6 text-xs font-semibold text-slate-700">
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="isFeatured" [ngModel]="isFeatured()" (ngModelChange)="isFeatured.set($event)" />
+          Featured on Home
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="isFlashDeal" [ngModel]="isFlashDeal()" (ngModelChange)="isFlashDeal.set($event)" />
+          Flash Deal
+        </label>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-600">
+          {{ editingId() ? 'Update Product' : 'Create Product' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-500 uppercase">
+          <tr>
+            <th class="px-5 py-3.5">Product</th>
+            <th class="px-4 py-3.5">Category</th>
+            <th class="px-4 py-3.5">Price</th>
+            <th class="px-4 py-3.5">Stock</th>
+            <th class="px-4 py-3.5">Status</th>
+            <th class="px-5 py-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (prod of filteredProducts(); track prod.id) {
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  <img [src]="prod.thumbnail" [alt]="prod.name" class="h-10 w-10 rounded-lg bg-slate-100 object-contain" />
+                  <div>
+                    <p class="font-bold text-slate-900">{{ prod.name }}</p>
+                    <p class="text-[11px] text-slate-400">{{ prod.sku }} • {{ prod.brandName }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-slate-600">{{ prod.categoryName }}</td>
+              <td class="px-4 py-3.5 font-bold text-slate-900">{{ prod.price | currency }}</td>
+              <td class="px-4 py-3.5">
+                <span
+                  class="rounded-full px-2.5 py-0.5 font-bold"
+                  [class.bg-rose-50]="prod.stock <= prod.lowStockThreshold"
+                  [class.text-rose-700]="prod.stock <= prod.lowStockThreshold"
+                  [class.bg-emerald-50]="prod.stock > prod.lowStockThreshold"
+                  [class.text-emerald-700]="prod.stock > prod.lowStockThreshold"
+                >
+                  {{ prod.stock }}
+                </span>
+              </td>
+              <td class="px-4 py-3.5">
+                <button
+                  type="button"
+                  (click)="toggleActive(prod)"
+                  class="rounded-full px-2.5 py-0.5 font-bold"
+                  [class.bg-indigo-50]="prod.isActive"
+                  [class.text-indigo-700]="prod.isActive"
+                  [class.bg-slate-100]="!prod.isActive"
+                  [class.text-slate-500]="!prod.isActive"
+                >
+                  {{ prod.isActive ? 'Active' : 'Draft' }}
+                </button>
+              </td>
+              <td class="px-5 py-3.5 text-right space-x-2">
+                <button type="button" (click)="openEdit(prod)" class="font-bold text-indigo-600 hover:underline">
+                  Edit
+                </button>
+                <button type="button" (click)="deleteProduct(prod)" class="font-bold text-rose-600 hover:underline">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

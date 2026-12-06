@@ -1,0 +1,75 @@
+<div class="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
+  <div class="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="text-center">
+      <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-black text-white">
+        N
+      </span>
+      <h1 class="mt-4 text-2xl font-black text-slate-900">Sign in to NOVA</h1>
+      <p class="mt-1 text-sm text-slate-500">Access your orders, wishlist, or Admin Studio</p>
+    </div>
+
+    <!-- One-Click Demo Roles -->
+    <div class="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+      <p class="text-[11px] font-bold tracking-wider text-indigo-700 uppercase">Instant Static Demo Access</p>
+      <div class="mt-2.5 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          (click)="loginDemoCustomer()"
+          class="rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-xs transition hover:bg-indigo-600 hover:text-white"
+        >
+          👤 Demo Customer
+        </button>
+        <button
+          type="button"
+          (click)="loginDemoAdmin()"
+          class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-600"
+        >
+          🛡️ Demo Admin
+        </button>
+      </div>
+    </div>
+
+    <form (ngSubmit)="submit()" class="mt-6 space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Email Address</label>
+        <input
+          type="email"
+          name="email"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          required
+          class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+        />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-700">Password</label>
+        <input
+          type="password"
+          name="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          required
+          class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+        />
+      </div>
+
+      @if (error()) {
+        <p class="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ error() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="w-full rounded-2xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
+      >
+        Sign In
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-slate-500">
+      New to NOVA?
+      <a routerLink="/auth/register" class="font-bold text-indigo-600 hover:text-indigo-700">
+        Create an account
+      </a>
+    </p>
+  </div>
+</div>

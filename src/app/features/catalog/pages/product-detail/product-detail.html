@@ -1,0 +1,444 @@
+@if (product(); as p) {
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+      <a routerLink="/" class="hover:text-indigo-600">Home</a>
+      <span>/</span>
+      <a routerLink="/shop" class="hover:text-indigo-600">Shop</a>
+      <span>/</span>
+      <a
+        routerLink="/shop"
+        [queryParams]="{ category: p.categoryId }"
+        class="hover:text-indigo-600"
+      >
+        {{ p.categoryName }}
+      </a>
+      <span>/</span>
+      <span class="font-semibold text-slate-900">{{ p.name }}</span>
+    </nav>
+
+    <!-- Main Section -->
+    <div class="mt-8 grid gap-10 lg:grid-cols-12">
+      <!-- Interactive Gallery with Mouse Hover Zoom -->
+      <div class="lg:col-span-6">
+        <div
+          class="zoom-stage group relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs"
+          [class.cursor-zoom-in]="!zoomActive()"
+          [class.cursor-crosshair]="zoomActive()"
+          (mouseenter)="onImageMouseEnter()"
+          (mouseleave)="onImageMouseLeave()"
+          (mousemove)="onImageMouseMove($event)"
+          data-testid="product-zoom-stage"
+        >
+          <!-- Top Bar: View Badge & Zoom Status -->
+          <div class="pointer-events-none absolute top-4 right-4 left-4 z-20 flex items-center justify-between gap-2">
+            <span class="rounded-full bg-slate-900/80 px-3 py-1 text-[11px] font-bold text-white backdrop-blur">
+              {{ activeViewLabel() }} • {{ selectedImageIndex() + 1 }} / {{ galleryImages().length }}
+            </span>
+            <span
+              class="rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur transition"
+              [class.bg-indigo-600]="zoomActive()"
+              [class.text-white]="zoomActive()"
+              [class.bg-white/90]="!zoomActive()"
+              [class.text-slate-700]="!zoomActive()"
+            >
+              {{ zoomActive() ? '🔍 Zoom 2.2× Active' : '🔍 Hover to Zoom' }}
+            </span>
+          </div>
+
+          <!-- Large Image with Dynamic Transform Origin -->
+          <div class="flex h-full w-full items-center justify-center p-6">
+            <img
+              [src]="activeImage()"
+              [alt]="p.name + ' - ' + activeViewLabel()"
+              class="h-full w-full rounded-2xl object-contain transition-transform duration-150 ease-out will-change-transform"
+              [style.transformOrigin]="zoomX() + '% ' + zoomY() + '%'"
+              [style.transform]="zoomActive() ? 'scale(2.2)' : 'scale(1)'"
+              data-testid="product-main-image"
+            />
+          </div>
+
+          <!-- Cursor-following subtle lens reticle -->
+          @if (zoomActive()) {
+            <div
+              class="pointer-events-none absolute z-10 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-indigo-500/70 bg-indigo-500/5 shadow-inner"
+              [style.left.%]="zoomX()"
+              [style.top.%]="zoomY()"
+            ></div>
+          }
+
+          <!-- Prev / Next Image Arrows -->
+          @if (galleryImages().length > 1) {
+            <button
+              type="button"
+              (click)="prevImage($event)"
+              (mouseenter)="zoomActive.set(false)"
+              aria-label="Previous product image"
+              class="absolute top-1/2 left-3 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-md backdrop-blur transition hover:scale-105 hover:bg-indigo-600 hover:text-white"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              (click)="nextImage($event)"
+              (mouseenter)="zoomActive.set(false)"
+              aria-label="Next product image"
+              class="absolute top-1/2 right-3 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-md backdrop-blur transition hover:scale-105 hover:bg-indigo-600 hover:text-white"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          }
+        </div>
+
+        <!-- Thumbnail Strip -->
+        @if (galleryImages().length > 1) {
+          <div class="mt-4 grid grid-cols-4 gap-3">
+            @for (img of galleryImages(); track img; let idx = $index) {
+              <button
+                type="button"
+                (click)="selectImage(idx)"
+                [attr.aria-label]="'Select product view ' + (idx + 1)"
+                class="group relative aspect-square overflow-hidden rounded-2xl border-2 bg-white p-1.5 transition"
+                [class.border-indigo-600]="selectedImageIndex() === idx"
+                [class.ring-2]="selectedImageIndex() === idx"
+                [class.ring-indigo-100]="selectedImageIndex() === idx"
+                [class.border-slate-200]="selectedImageIndex() !== idx"
+                [class.hover:border-slate-400]="selectedImageIndex() !== idx"
+              >
+                <img
+                  [src]="img"
+                  [alt]="p.name + ' thumbnail ' + (idx + 1)"
+                  class="h-full w-full rounded-xl object-contain transition group-hover:scale-105"
+                />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Info -->
+      <div class="lg:col-span-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+            {{ p.brandName }}
+          </span>
+          <span class="text-xs text-slate-400">SKU: {{ selectedVariant()?.sku || p.sku }}</span>
+          @if (p.badge) {
+            <span class="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
+              {{ p.badge }}
+            </span>
+          }
+        </div>
+
+        <h1 class="mt-3 text-3xl font-black text-slate-900 sm:text-4xl">{{ p.name }}</h1>
+
+        <div class="mt-3 flex flex-wrap items-center gap-4">
+          <app-rating-stars [rating]="p.rating" [reviewCount]="p.reviewCount" size="md" />
+          @if (p.stock > 0) {
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              In Stock ({{ p.stock }} available)
+            </span>
+          } @else {
+            <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+              Out of Stock
+            </span>
+          }
+        </div>
+
+        <div class="mt-5 flex items-baseline gap-3">
+          <span class="text-3xl font-black text-slate-900">{{ activePrice() | currency }}</span>
+          @if (p.compareAtPrice) {
+            <span class="text-lg text-slate-400 line-through">{{ p.compareAtPrice | currency }}</span>
+            <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
+              Save {{ p.discountPercent }}%
+            </span>
+          }
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-slate-600">{{ p.description }}</p>
+
+        <!-- Variants -->
+        @if (p.variants.length > 0) {
+          <div class="mt-6 border-t border-slate-200 pt-5">
+            <p class="text-xs font-bold tracking-wide text-slate-700 uppercase">
+              Select Configuration:
+              <span class="font-semibold text-indigo-600">
+                {{ selectedVariant()?.colorName }}
+                @if (selectedVariant()?.size) {
+                  ({{ selectedVariant()?.size }})
+                }
+              </span>
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2.5">
+              @for (v of p.variants; track v.id) {
+                <button
+                  type="button"
+                  (click)="selectedVariant.set(v)"
+                  class="flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-xs font-semibold transition"
+                  [class.border-indigo-600]="selectedVariant()?.id === v.id"
+                  [class.bg-indigo-50]="selectedVariant()?.id === v.id"
+                  [class.text-indigo-900]="selectedVariant()?.id === v.id"
+                  [class.border-slate-200]="selectedVariant()?.id !== v.id"
+                  [class.bg-white]="selectedVariant()?.id !== v.id"
+                >
+                  <span
+                    class="h-4 w-4 rounded-full border border-slate-300"
+                    [style.backgroundColor]="v.colorHex"
+                  ></span>
+                  <span>{{ v.size || v.colorName }}</span>
+                  @if (v.priceDelta) {
+                    <span class="text-[11px] text-indigo-600">+{{ v.priceDelta | currency }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Quantity & Actions -->
+        <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-6">
+          <div class="inline-flex items-center rounded-2xl border border-slate-200 bg-white">
+            <button
+              type="button"
+              (click)="quantity.set(quantity() > 1 ? quantity() - 1 : 1)"
+              class="px-4 py-3 text-base font-bold text-slate-700 hover:bg-slate-50"
+            >
+              −
+            </button>
+            <span class="px-4 text-sm font-bold text-slate-900">{{ quantity() }}</span>
+            <button
+              type="button"
+              (click)="quantity.set(quantity() + 1)"
+              class="px-4 py-3 text-base font-bold text-slate-700 hover:bg-slate-50"
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            type="button"
+            (click)="addToCart()"
+            [disabled]="p.stock === 0"
+            class="flex-1 rounded-2xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-600 disabled:bg-slate-300"
+          >
+            Add to Cart
+          </button>
+
+          <button
+            type="button"
+            (click)="buyNow()"
+            [disabled]="p.stock === 0"
+            class="rounded-2xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:bg-slate-300"
+          >
+            Buy Now
+          </button>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            (click)="wishlistService.toggle(p)"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:text-rose-600"
+          >
+            {{ wishlistService.isInWishlist(p.id) ? '♥ Saved in Wishlist' : '♡ Save to Wishlist' }}
+          </button>
+          <button
+            type="button"
+            (click)="compareService.toggle(p)"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-600"
+          >
+            {{ compareService.isComparing(p.id) ? '✓ In Compare List' : '+ Compare Specs' }}
+          </button>
+        </div>
+
+        <!-- Highlights -->
+        <div class="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs">
+          <div>
+            <p class="font-bold text-slate-900">Free Shipping</p>
+            <p class="text-slate-500">Orders $150+</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">2-Year Warranty</p>
+            <p class="text-slate-500">Official coverage</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">30-Day Returns</p>
+            <p class="text-slate-500">Hassle-free</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs: Overview, Specs, Reviews -->
+    <div class="mt-14 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <div class="flex flex-wrap gap-3 border-b border-slate-200 pb-4">
+        <button
+          type="button"
+          (click)="activeInfoTab.set('overview')"
+          class="rounded-xl px-4 py-2 text-sm font-bold transition"
+          [class.bg-slate-900]="activeInfoTab() === 'overview'"
+          [class.text-white]="activeInfoTab() === 'overview'"
+          [class.text-slate-600]="activeInfoTab() !== 'overview'"
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          (click)="activeInfoTab.set('specs')"
+          class="rounded-xl px-4 py-2 text-sm font-bold transition"
+          [class.bg-slate-900]="activeInfoTab() === 'specs'"
+          [class.text-white]="activeInfoTab() === 'specs'"
+          [class.text-slate-600]="activeInfoTab() !== 'specs'"
+        >
+          Technical Specifications ({{ p.specs.length }})
+        </button>
+        <button
+          type="button"
+          (click)="activeInfoTab.set('reviews')"
+          class="rounded-xl px-4 py-2 text-sm font-bold transition"
+          [class.bg-slate-900]="activeInfoTab() === 'reviews'"
+          [class.text-white]="activeInfoTab() === 'reviews'"
+          [class.text-slate-600]="activeInfoTab() !== 'reviews'"
+        >
+          Customer Reviews ({{ reviews().length }})
+        </button>
+      </div>
+
+      @if (activeInfoTab() === 'overview') {
+        <div class="mt-6 space-y-4 text-sm leading-relaxed text-slate-600">
+          <p>{{ p.description }}</p>
+          <div class="flex flex-wrap gap-2 pt-2">
+            @for (tag of p.tags; track tag) {
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                #{{ tag }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeInfoTab() === 'specs') {
+        <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-sm">
+            <tbody class="divide-y divide-slate-200">
+              @for (spec of p.specs; track spec.label) {
+                <tr class="odd:bg-slate-50/70">
+                  <th class="w-1/3 px-5 py-3.5 font-semibold text-slate-700">{{ spec.label }}</th>
+                  <td class="px-5 py-3.5 text-slate-900">{{ spec.value }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeInfoTab() === 'reviews') {
+        <div class="mt-6 grid gap-8 lg:grid-cols-12">
+          <!-- Review List -->
+          <div class="space-y-4 lg:col-span-7">
+            @if (reviews().length === 0) {
+              <p class="rounded-2xl bg-slate-50 p-6 text-sm text-slate-500">
+                No reviews yet for this product. Be the first to share your experience!
+              </p>
+            } @else {
+              @for (rev of reviews(); track rev.id) {
+                <div class="rounded-2xl border border-slate-200 p-5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-bold text-slate-900">{{ rev.userName }}</span>
+                      @if (rev.verifiedPurchase) {
+                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          ✓ Verified Buyer
+                        </span>
+                      }
+                    </div>
+                    <span class="text-xs text-slate-400">{{ rev.createdAt | date:'mediumDate' }}</span>
+                  </div>
+                  <div class="mt-1.5">
+                    <app-rating-stars [rating]="rev.rating" />
+                  </div>
+                  <h4 class="mt-2 text-sm font-bold text-slate-900">{{ rev.title }}</h4>
+                  <p class="mt-1 text-sm text-slate-600">{{ rev.comment }}</p>
+                </div>
+              }
+            }
+          </div>
+
+          <!-- Write a Review -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 lg:col-span-5">
+            <h3 class="text-base font-bold text-slate-900">Write a Review</h3>
+            <form (ngSubmit)="submitReview()" class="mt-4 space-y-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Rating</label>
+                <select
+                  [ngModel]="reviewRating()"
+                  (ngModelChange)="reviewRating.set(+$event)"
+                  name="reviewRating"
+                  class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                >
+                  <option [value]="5">5 Stars — Exceptional</option>
+                  <option [value]="4">4 Stars — Great</option>
+                  <option [value]="3">3 Stars — Solid</option>
+                  <option [value]="2">2 Stars — Fair</option>
+                  <option [value]="1">1 Star — Poor</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Review Title</label>
+                <input
+                  type="text"
+                  name="reviewTitle"
+                  [ngModel]="reviewTitle()"
+                  (ngModelChange)="reviewTitle.set($event)"
+                  placeholder="Summarize your thoughts"
+                  class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Your Review</label>
+                <textarea
+                  rows="3"
+                  name="reviewComment"
+                  [ngModel]="reviewComment()"
+                  (ngModelChange)="reviewComment.set($event)"
+                  placeholder="What did you like or dislike?"
+                  class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                ></textarea>
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-600"
+              >
+                Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Related Products -->
+    @if (relatedProducts().length > 0) {
+      <section class="mt-16">
+        <h2 class="text-2xl font-black text-slate-900">You May Also Like</h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          @for (item of relatedProducts(); track item.id) {
+            <app-product-card [product]="item" />
+          }
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="mx-auto max-w-xl px-4 py-24 text-center">
+    <h1 class="text-2xl font-bold text-slate-900">Product not found</h1>
+    <p class="mt-2 text-sm text-slate-500">The product you are looking for may have been moved or removed.</p>
+    <a routerLink="/shop" class="mt-6 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white">
+      Back to Shop
+    </a>
+  </div>
+}

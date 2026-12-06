@@ -1,0 +1,78 @@
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="grid gap-8 lg:grid-cols-12">
+    <!-- Sidebar -->
+    <aside class="lg:col-span-3">
+      <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        @if (authService.currentUser(); as user) {
+          <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <img [src]="user.avatar" [alt]="user.fullName" class="h-12 w-12 rounded-2xl" />
+            <div class="min-w-0">
+              <p class="truncate text-sm font-extrabold text-slate-900">{{ user.fullName }}</p>
+              <p class="truncate text-xs text-slate-500">{{ user.email }}</p>
+              <span class="mt-1 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                {{ user.loyaltyPoints }} pts
+              </span>
+            </div>
+          </div>
+        }
+
+        <nav class="mt-4 space-y-1 text-sm font-semibold">
+          <a
+            routerLink="/account"
+            routerLinkActive="bg-indigo-600 text-white"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-slate-700 transition hover:bg-slate-100"
+          >
+            <span>📊</span> Overview
+          </a>
+          <a
+            routerLink="/account/orders"
+            routerLinkActive="bg-indigo-600 text-white"
+            class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-slate-700 transition hover:bg-slate-100"
+          >
+            <span>📦</span> My Orders
+          </a>
+          <a
+            routerLink="/account/addresses"
+            routerLinkActive="bg-indigo-600 text-white"
+            class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-slate-700 transition hover:bg-slate-100"
+          >
+            <span>📍</span> Saved Addresses
+          </a>
+          <a
+            routerLink="/account/profile"
+            routerLinkActive="bg-indigo-600 text-white"
+            class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-slate-700 transition hover:bg-slate-100"
+          >
+            <span>👤</span> Profile Settings
+          </a>
+          <a
+            routerLink="/wishlist"
+            class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-slate-700 transition hover:bg-slate-100"
+          >
+            <span>♥</span> Wishlist
+          </a>
+          <div class="my-3 border-t border-slate-100"></div>
+          <a
+            routerLink="/shop"
+            class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-indigo-600 transition hover:bg-indigo-50"
+          >
+            <span>🛍️</span> Continue Shopping
+          </a>
+          <button
+            type="button"
+            (click)="logout()"
+            class="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-rose-600 transition hover:bg-rose-50"
+          >
+            <span>🚪</span> Sign Out
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="lg:col-span-9">
+      <router-outlet />
+    </section>
+  </div>
+</div>

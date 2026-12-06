@@ -1,0 +1,71 @@
+<div class="space-y-6">
+  <!-- Welcome Banner -->
+  <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-sm sm:p-8">
+    <span class="text-xs font-bold tracking-wider text-indigo-300 uppercase">Customer Portal</span>
+    <h1 class="mt-1 text-2xl font-black sm:text-3xl">
+      Welcome back, {{ authService.currentUser()?.fullName }}!
+    </h1>
+    <p class="mt-1 text-sm text-slate-300">
+      Track your shipments, manage delivery addresses, and redeem loyalty rewards.
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <p class="text-xs font-semibold text-slate-500">My Orders</p>
+      <p class="mt-2 text-2xl font-black text-slate-900">
+        {{ orderService.currentUserOrders().length }}
+      </p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <p class="text-xs font-semibold text-slate-500">Loyalty Points</p>
+      <p class="mt-2 text-2xl font-black text-indigo-600">
+        {{ authService.currentUser()?.loyaltyPoints ?? 0 }}
+      </p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <p class="text-xs font-semibold text-slate-500">Wallet Balance</p>
+      <p class="mt-2 text-2xl font-black text-emerald-600">
+        {{ (authService.currentUser()?.walletBalance ?? 0) | currency }}
+      </p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <p class="text-xs font-semibold text-slate-500">Saved Wishlist</p>
+      <p class="mt-2 text-2xl font-black text-rose-600">{{ wishlistService.count() }}</p>
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="rounded-3xl border border-slate-200 bg-white p-6">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold text-slate-900">Recent Orders</h2>
+      <a routerLink="/account/orders" class="text-xs font-bold text-indigo-600 hover:underline">
+        View All Orders →
+      </a>
+    </div>
+
+    @if (recentOrders().length === 0) {
+      <p class="mt-4 text-sm text-slate-500">You have not placed any orders yet.</p>
+    } @else {
+      <div class="mt-4 divide-y divide-slate-100">
+        @for (ord of recentOrders(); track ord.id) {
+          <div class="flex flex-wrap items-center justify-between gap-4 py-4 text-sm">
+            <div>
+              <p class="font-bold text-slate-900">#{{ ord.orderNumber }}</p>
+              <p class="text-xs text-slate-500">
+                {{ ord.createdAt | date:'mediumDate' }} • {{ ord.items.length }} item(s)
+              </p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold capitalize text-indigo-700">
+                {{ ord.status.replace('_', ' ') }}
+              </span>
+              <span class="font-extrabold text-slate-900">{{ ord.total | currency }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

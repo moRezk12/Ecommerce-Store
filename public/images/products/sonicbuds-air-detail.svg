@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="dbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="36" fill="url(#dbg)"/>
+  <circle cx="300" cy="270" r="190" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="10 8" opacity="0.6"/>
+  <circle cx="300" cy="270" r="135" fill="#a855f7" opacity="0.18"/>
+  <circle cx="300" cy="270" r="80" fill="#a855f7" opacity="0.32"/>
+  <rect x="115" y="90" width="160" height="34" rx="17" fill="#a855f7"/>
+  <text x="195" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#ffffff">MACRO DETAIL</text>
+  <line x1="300" y1="190" x2="300" y2="350" stroke="#ffffff" stroke-width="1.5" opacity="0.3"/>
+  <line x1="220" y1="270" x2="380" y2="270" stroke="#ffffff" stroke-width="1.5" opacity="0.3"/>
+  <text x="300" y="278" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Dual-Armature Acoustic</text>
+  <text x="300" y="510" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">SonicBuds Air 3</text>
+  <text x="300" y="542" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="500" fill="#94a3b8">Hover cursor to inspect precision finish</text>
+</svg>

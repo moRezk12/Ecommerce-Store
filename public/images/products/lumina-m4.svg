@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4f4f5"/>
+      <stop offset="100%" stop-color="#e4e4e7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" rx="36" fill="url(#bg)"/>
+  <circle cx="300" cy="270" r="210" fill="url(#glow)"/>
+  <circle cx="490" cy="110" r="70" fill="#ef4444" opacity="0.08"/>
+  <circle cx="110" cy="490" r="95" fill="#ef4444" opacity="0.06"/>
+  <g filter="url(#shadow)">
+    
+    <rect x="225" y="155" width="150" height="45" rx="12" fill="#18181b"/>
+    <rect x="135" y="185" width="330" height="205" rx="28" fill="#18181b"/>
+    <circle cx="310" cy="288" r="76" fill="#0f172a" stroke="#ef4444" stroke-width="10"/>
+    <circle cx="310" cy="288" r="46" fill="#1e293b"/>
+    <circle cx="294" cy="272" r="14" fill="#ef4444" opacity="0.65"/>
+    <rect x="168" y="215" width="36" height="22" rx="6" fill="#ef4444"/>
+  
+  </g>
+  <text x="300" y="535" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a" opacity="0.82">Lumina M4 Mirrorless</text>
+  <text x="300" y="564" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="500" fill="#475569" opacity="0.85">45MP Full-Frame Cinema Body</text>
+</svg>

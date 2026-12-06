@@ -1,0 +1,450 @@
+<!-- Hero Slider Section -->
+@if (currentSlide(); as slide) {
+  <section
+    class="relative overflow-hidden bg-gradient-to-br text-white transition-colors duration-700"
+    [class]="slide.gradientClass"
+    (mouseenter)="sliderPaused.set(true)"
+    (mouseleave)="sliderPaused.set(false)"
+    aria-label="Featured collections slider"
+  >
+    <!-- Ambient Glows -->
+    <div
+      class="pointer-events-none absolute -top-28 -right-24 h-96 w-96 rounded-full blur-3xl transition-colors duration-700"
+      [class]="slide.accentGlowClass"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-28 -left-24 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl"
+    ></div>
+
+    <!-- Left / Right Slider Arrows -->
+    <button
+      type="button"
+      (click)="prevSlide()"
+      aria-label="Previous slide"
+      class="absolute top-1/2 left-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-slate-950/60 text-white backdrop-blur-md transition hover:scale-105 hover:border-white/40 hover:bg-indigo-600 md:flex"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      (click)="nextSlide()"
+      aria-label="Next slide"
+      class="absolute top-1/2 right-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-slate-950/60 text-white backdrop-blur-md transition hover:scale-105 hover:border-white/40 hover:bg-indigo-600 md:flex"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+
+    <div class="mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:px-14 lg:pt-14 lg:pb-10">
+      @for (s of [slide]; track s.id) {
+        <div class="hero-slide-enter grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <!-- Left Copy -->
+          <div class="lg:col-span-7">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3.5 py-1 text-xs font-bold tracking-wide text-indigo-200"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                {{ s.badge }}
+              </span>
+              <span class="rounded-full bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-300">
+                {{ s.stepLabel }} / 0{{ heroSlides().length }}
+              </span>
+            </div>
+
+            <h1 class="mt-5 text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {{ s.headline }}
+              <span class="block bg-gradient-to-r from-indigo-300 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
+                {{ s.accentWord }}
+              </span>
+            </h1>
+
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              {{ s.description }}
+            </p>
+
+            <!-- Clear Key Highlights -->
+            <div class="mt-5 flex flex-wrap gap-2">
+              @for (tag of s.highlights; track tag) {
+                <span class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200">
+                  <span class="text-emerald-400">✓</span> {{ tag }}
+                </span>
+              }
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-7 flex flex-wrap items-center gap-3.5">
+              <a
+                [routerLink]="s.primaryCtaLink"
+                [queryParams]="s.primaryCtaParams"
+                class="rounded-2xl bg-indigo-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500"
+              >
+                {{ s.primaryCtaLabel }} →
+              </a>
+              <a
+                [routerLink]="['/shop/product', s.product.slug]"
+                class="rounded-2xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:border-white/40 hover:bg-white/10"
+              >
+                Inspect Product
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Spotlight Card -->
+          <div class="lg:col-span-5">
+            <div
+              class="relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900/75 p-6 shadow-2xl backdrop-blur-md"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-bold tracking-wide uppercase">
+                  {{ s.product.brandName }} • Spotlight
+                </span>
+                @if (s.product.discountPercent) {
+                  <span class="rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-950">
+                    SAVE {{ s.product.discountPercent }}%
+                  </span>
+                } @else {
+                  <span class="text-xs font-semibold text-emerald-400">● In Stock</span>
+                }
+              </div>
+
+              <a [routerLink]="['/shop/product', s.product.slug]" class="group my-4 block">
+                <div class="relative mx-auto flex h-64 w-full items-center justify-center rounded-2xl bg-white/5 p-3">
+                  <img
+                    [src]="s.product.thumbnail"
+                    [alt]="s.product.name"
+                    class="h-full w-full rounded-xl object-contain transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+              </a>
+
+              <div class="flex items-end justify-between gap-4 border-t border-white/10 pt-4">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-indigo-300">{{ s.product.categoryName }}</p>
+                  <a
+                    [routerLink]="['/shop/product', s.product.slug]"
+                    class="block truncate text-lg font-bold text-white hover:text-indigo-300"
+                  >
+                    {{ s.product.name }}
+                  </a>
+                  <p class="mt-0.5 text-xs text-slate-400">
+                    ★ {{ s.product.rating.toFixed(1) }} ({{ s.product.reviewCount }} reviews)
+                  </p>
+                </div>
+                <div class="shrink-0 text-right">
+                  <p class="text-2xl font-black text-white">{{ s.product.price | currency }}</p>
+                  @if (s.product.compareAtPrice) {
+                    <p class="text-xs text-slate-400 line-through">{{ s.product.compareAtPrice | currency }}</p>
+                  }
+                </div>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  (click)="addSlideProductToCart(s.product)"
+                  class="rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-indigo-100"
+                >
+                  + Add to Cart
+                </button>
+                <a
+                  [routerLink]="['/shop/product', s.product.slug]"
+                  class="rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-white/15"
+                >
+                  View Gallery
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Bottom Clear Slide Selector Tabs + Mobile Prev/Next -->
+      <div class="mt-8 border-t border-white/10 pt-5">
+        <div class="flex items-center justify-between gap-3 md:hidden mb-3">
+          <button
+            type="button"
+            (click)="prevSlide()"
+            class="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-bold text-white"
+          >
+            ← Prev
+          </button>
+          <span class="text-xs font-semibold text-slate-300">
+            Slide {{ activeSlideIndex() + 1 }} of {{ heroSlides().length }}
+          </span>
+          <button
+            type="button"
+            (click)="nextSlide()"
+            class="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-bold text-white"
+          >
+            Next →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          @for (item of heroSlides(); track item.id; let idx = $index) {
+            <button
+              type="button"
+              (click)="goToSlide(idx)"
+              class="group relative overflow-hidden rounded-2xl border px-3.5 py-3 text-left transition"
+              [class.border-indigo-400]="activeSlideIndex() === idx"
+              [class.bg-white/12]="activeSlideIndex() === idx"
+              [class.border-white/10]="activeSlideIndex() !== idx"
+              [class.bg-white/5]="activeSlideIndex() !== idx"
+              [class.hover:bg-white/10]="activeSlideIndex() !== idx"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold text-indigo-300">{{ item.stepLabel }}</span>
+                <span class="text-[11px] font-bold text-slate-300">{{ item.product.price | currency:'USD':'symbol':'1.0-0' }}</span>
+              </div>
+              <p class="mt-1 truncate text-xs font-bold text-white">{{ item.shortTitle }}</p>
+              <p class="truncate text-[11px] text-slate-400">{{ item.product.name }}</p>
+
+              <!-- Active indicator bar -->
+              @if (activeSlideIndex() === idx) {
+                <span class="absolute right-0 bottom-0 left-0 h-0.5 bg-gradient-to-r from-indigo-400 to-cyan-400"></span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+<!-- Trust Badges -->
+<section class="border-b border-slate-200 bg-white">
+  <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">🚚</div>
+      <div>
+        <p class="text-sm font-bold text-slate-900">Free Shipping Over $150</p>
+        <p class="text-xs text-slate-500">Insured &amp; tracked delivery</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg">🛡️</div>
+      <div>
+        <p class="text-sm font-bold text-slate-900">2-Year Official Warranty</p>
+        <p class="text-xs text-slate-500">Full hardware protection</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg">↺</div>
+      <div>
+        <p class="text-sm font-bold text-slate-900">30-Day Easy Returns</p>
+        <p class="text-xs text-slate-500">Instant store credit or refund</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-lg">🔒</div>
+      <div>
+        <p class="text-sm font-bold text-slate-900">Encrypted Checkout</p>
+        <p class="text-xs text-slate-500">Cards, Wallet &amp; Cash on Delivery</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Shop by Category -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <span class="text-xs font-bold tracking-wider text-indigo-600 uppercase">Browse Collections</span>
+      <h2 class="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">Shop by Category</h2>
+    </div>
+    <a routerLink="/shop" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+      View All →
+    </a>
+  </div>
+
+  <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+    @for (cat of categoryService.featuredCategories(); track cat.id) {
+      <a
+        routerLink="/shop"
+        [queryParams]="{ category: cat.id }"
+        class="group flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white p-4 text-center transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg"
+      >
+        <div class="h-24 w-24 overflow-hidden rounded-2xl bg-slate-50 p-1">
+          <img
+            [src]="cat.image"
+            [alt]="cat.name"
+            class="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+          />
+        </div>
+        <h3 class="mt-3 text-sm font-bold text-slate-900 group-hover:text-indigo-600">{{ cat.name }}</h3>
+        <p class="mt-0.5 text-xs text-slate-400">{{ cat.productCount }} items</p>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- Flash Deals -->
+<section class="bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-950 py-14 text-white">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-300">
+          ⚡ LIMITED TIME OFFERS
+        </span>
+        <h2 class="mt-2 text-2xl font-black sm:text-3xl">Flash Deals of the Day</h2>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-medium text-slate-400">Ends in</span>
+        <div class="flex items-center gap-1.5 font-mono text-sm font-bold">
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1.5">{{ countdown().hours }}h</span>
+          <span>:</span>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1.5">{{ countdown().minutes }}m</span>
+          <span>:</span>
+          <span class="rounded-lg bg-rose-600 px-2.5 py-1.5">{{ countdown().seconds }}s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      @for (product of flashDeals(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Tabbed Catalog Showcase -->
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+      <span class="text-xs font-bold tracking-wider text-indigo-600 uppercase">Curated Selection</span>
+      <h2 class="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">Trending in the Store</h2>
+    </div>
+
+    <div class="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1">
+      <button
+        type="button"
+        (click)="activeTab.set('featured')"
+        class="rounded-xl px-4 py-2 text-xs font-bold transition"
+        [class.bg-slate-900]="activeTab() === 'featured'"
+        [class.text-white]="activeTab() === 'featured'"
+        [class.text-slate-600]="activeTab() !== 'featured'"
+      >
+        Featured
+      </button>
+      <button
+        type="button"
+        (click)="activeTab.set('bestsellers')"
+        class="rounded-xl px-4 py-2 text-xs font-bold transition"
+        [class.bg-slate-900]="activeTab() === 'bestsellers'"
+        [class.text-white]="activeTab() === 'bestsellers'"
+        [class.text-slate-600]="activeTab() !== 'bestsellers'"
+      >
+        Bestsellers
+      </button>
+      <button
+        type="button"
+        (click)="activeTab.set('new')"
+        class="rounded-xl px-4 py-2 text-xs font-bold transition"
+        [class.bg-slate-900]="activeTab() === 'new'"
+        [class.text-white]="activeTab() === 'new'"
+        [class.text-slate-600]="activeTab() !== 'new'"
+      >
+        New Arrivals
+      </button>
+      <button
+        type="button"
+        (click)="activeTab.set('sale')"
+        class="rounded-xl px-4 py-2 text-xs font-bold transition"
+        [class.bg-slate-900]="activeTab() === 'sale'"
+        [class.text-white]="activeTab() === 'sale'"
+        [class.text-slate-600]="activeTab() !== 'sale'"
+      >
+        On Sale
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    @for (product of showcaseProducts(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  </div>
+
+  <div class="mt-10 text-center">
+    <a
+      routerLink="/shop"
+      class="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-7 py-3 text-sm font-bold text-slate-900 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50"
+    >
+      Browse Full Catalog ({{ productService.activeProducts().length }} Products) →
+    </a>
+  </div>
+</section>
+
+<!-- Promo Codes Banner -->
+<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+  <div class="grid gap-6 md:grid-cols-2">
+    <div
+      class="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 p-8 text-white shadow-lg"
+    >
+      <div>
+        <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold">NEW MEMBER OFFER</span>
+        <h3 class="mt-4 text-2xl font-black">Take 20% Off Your First Order</h3>
+        <p class="mt-2 text-sm text-indigo-100">
+          Valid on orders over $100 across Audio, Computing &amp; Lifestyle.
+        </p>
+      </div>
+      <div class="mt-6 flex items-center gap-3">
+        <code class="rounded-xl bg-white/15 px-4 py-2 font-mono text-sm font-bold">WELCOME20</code>
+        <button
+          type="button"
+          (click)="copyPromoCode('WELCOME20')"
+          class="rounded-xl bg-white px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50"
+        >
+          Copy Code
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-white shadow-lg"
+    >
+      <div>
+        <span class="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300">VIP REWARD</span>
+        <h3 class="mt-4 text-2xl font-black">Instant $50 Off Orders Over $300</h3>
+        <p class="mt-2 text-sm text-slate-300">
+          Stackable with free insured shipping on qualifying studio setups.
+        </p>
+      </div>
+      <div class="mt-6 flex items-center gap-3">
+        <code class="rounded-xl bg-white/10 px-4 py-2 font-mono text-sm font-bold">VIP50</code>
+        <button
+          type="button"
+          (click)="copyPromoCode('VIP50')"
+          class="rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
+        >
+          Copy Code
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Brands -->
+<section class="border-t border-slate-200 bg-white py-12">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <p class="text-center text-xs font-bold tracking-widest text-slate-400 uppercase">
+      Authorized Partner Brands
+    </p>
+    <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      @for (brand of categoryService.brands(); track brand.id) {
+        <div
+          class="flex flex-col items-center justify-center rounded-2xl border border-slate-100 bg-slate-50 px-4 py-5 text-center"
+        >
+          <span class="text-lg font-black tracking-widest text-slate-800">{{ brand.logoText }}</span>
+          <span class="mt-1 text-[11px] text-slate-500">{{ brand.tagline }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>

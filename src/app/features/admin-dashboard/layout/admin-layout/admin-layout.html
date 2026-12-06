@@ -1,0 +1,139 @@
+<div class="flex min-h-screen bg-slate-100">
+  <!-- Sidebar -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-950 text-slate-300 transition-transform lg:static lg:translate-x-0"
+    [class.-translate-x-full]="!sidebarOpen()"
+    [class.translate-x-0]="sidebarOpen()"
+  >
+    <div class="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+      <a routerLink="/admin" class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-black text-white">
+          N
+        </span>
+        <div>
+          <span class="text-sm font-black tracking-tight text-white">NOVA Admin</span>
+          <span class="block text-[10px] font-semibold text-indigo-400">Commerce Studio</span>
+        </div>
+      </a>
+      <button
+        type="button"
+        (click)="sidebarOpen.set(false)"
+        class="text-slate-400 lg:hidden"
+      >
+        ✕
+      </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5 text-xs font-semibold">
+      <a
+        routerLink="/admin"
+        routerLinkActive="bg-indigo-600 text-white"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>📊 Overview</span>
+      </a>
+      <a
+        routerLink="/admin/products"
+        routerLinkActive="bg-indigo-600 text-white"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>📦 Products</span>
+        <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px]">
+          {{ productService.products().length }}
+        </span>
+      </a>
+      <a
+        routerLink="/admin/orders"
+        routerLinkActive="bg-indigo-600 text-white"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>🧾 Orders</span>
+        <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px]">
+          {{ orderService.orders().length }}
+        </span>
+      </a>
+      <a
+        routerLink="/admin/categories"
+        routerLinkActive="bg-indigo-600 text-white"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>🗂️ Categories</span>
+      </a>
+      <a
+        routerLink="/admin/customers"
+        routerLinkActive="bg-indigo-600 text-white"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>👥 Customers</span>
+      </a>
+      <a
+        routerLink="/admin/coupons"
+        routerLinkActive="bg-indigo-600 text-white"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>🏷️ Coupons</span>
+      </a>
+      <a
+        routerLink="/admin/settings"
+        routerLinkActive="bg-indigo-600 text-white"
+        (click)="sidebarOpen.set(false)"
+        class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition hover:bg-slate-900 hover:text-white"
+      >
+        <span>⚙️ Store Settings</span>
+      </a>
+    </nav>
+
+    <div class="border-t border-slate-800 p-4 space-y-2">
+      <a
+        routerLink="/"
+        class="block rounded-xl border border-slate-700 px-3 py-2 text-center text-xs font-bold text-slate-200 hover:bg-slate-900"
+      >
+        ← View Live Store
+      </a>
+      <button
+        type="button"
+        (click)="logout()"
+        class="block w-full rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-950/50"
+      >
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Panel -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-8">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="sidebarOpen.set(true)"
+          class="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-bold text-slate-700 lg:hidden"
+        >
+          ☰
+        </button>
+        <h2 class="text-sm font-bold text-slate-800">Admin Control Center</h2>
+      </div>
+
+      @if (authService.currentUser(); as admin) {
+        <div class="flex items-center gap-3">
+          <div class="text-right leading-tight">
+            <p class="text-xs font-bold text-slate-900">{{ admin.fullName }}</p>
+            <p class="text-[10px] font-semibold text-indigo-600 uppercase">Store Administrator</p>
+          </div>
+          <img [src]="admin.avatar" [alt]="admin.fullName" class="h-9 w-9 rounded-xl" />
+        </div>
+      }
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

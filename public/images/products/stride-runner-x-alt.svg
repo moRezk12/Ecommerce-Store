@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" rx="36" fill="url(#bg)"/>
+  <circle cx="300" cy="270" r="210" fill="url(#glow)"/>
+  <circle cx="490" cy="110" r="70" fill="#059669" opacity="0.08"/>
+  <circle cx="110" cy="490" r="95" fill="#059669" opacity="0.06"/>
+  <g filter="url(#shadow)">
+    
+    <path d="M135 315 C155 245 215 210 265 215 L315 245 C365 265 425 270 465 295 C475 315 470 345 450 355 L145 355 C125 355 125 335 135 315 Z" fill="#064e3b"/>
+    <path d="M125 348 L472 348 C472 372 455 385 430 385 L155 385 C132 385 122 370 125 348 Z" fill="#ffffff"/>
+    <path d="M225 275 L345 295" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+    <path d="M240 250 L275 235" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+    <path d="M265 262 L300 247" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  
+  </g>
+  <text x="300" y="535" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a" opacity="0.82">Stride Runner X • Studio View</text>
+  <text x="300" y="564" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="500" fill="#475569" opacity="0.85">Precision Detail & Craftsmanship</text>
+</svg>

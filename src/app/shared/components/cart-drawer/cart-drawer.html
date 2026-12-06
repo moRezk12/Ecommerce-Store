@@ -1,0 +1,211 @@
+@if (cartService.drawerOpen()) {
+  <div class="fixed inset-0 z-50 flex justify-end">
+    <!-- Backdrop -->
+    <div
+      class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity"
+      (click)="cartService.closeDrawer()"
+    ></div>
+
+    <!-- Panel -->
+    <aside
+      class="animate-slide-in-right relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+      aria-label="Shopping cart drawer"
+    >
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Your Cart</h2>
+          <p class="text-xs text-slate-500">{{ cartService.itemCount() }} item(s) selected</p>
+        </div>
+        <button
+          type="button"
+          (click)="cartService.closeDrawer()"
+          class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          aria-label="Close cart"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Free Shipping Progress -->
+      @if (cartService.items().length > 0) {
+        <div class="border-b border-slate-100 bg-slate-50/80 px-6 py-3">
+          @if (cartService.summary().remainingForFreeShipping > 0) {
+            <p class="text-xs font-medium text-slate-700">
+              Add
+              <span class="font-bold text-indigo-600">
+                {{ cartService.summary().remainingForFreeShipping | currency }}
+              </span>
+              more to unlock <span class="font-semibold">FREE Express Shipping</span>
+            </p>
+          } @else {
+            <p class="text-xs font-semibold text-emerald-700">
+              ✓ You unlocked FREE Insured Shipping!
+            </p>
+          }
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div
+              class="h-full rounded-full bg-indigo-600 transition-all duration-300"
+              [style.width.%]="freeShippingProgress()"
+            ></div>
+          </div>
+        </div>
+      }
+
+      <!-- Items -->
+      <div class="flex-1 overflow-y-auto px-6 py-4">
+        @if (cartService.items().length === 0) {
+          <div class="flex h-full flex-col items-center justify-center py-12 text-center">
+            <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-2xl">
+              🛍️
+            </div>
+            <h3 class="mt-4 text-base font-bold text-slate-900">Your cart is empty</h3>
+            <p class="mt-1 max-w-xs text-xs text-slate-500">
+              Discover our curated collection of audio, computing, wearables, and lifestyle essentials.
+            </p>
+            <button
+              type="button"
+              (click)="browseShop()"
+              class="mt-5 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-600"
+            >
+              Start Shopping
+            </button>
+          </div>
+        } @else {
+          <ul class="divide-y divide-slate-100">
+            @for (item of cartService.items(); track item.id) {
+              <li class="flex gap-3.5 py-4">
+                <img
+                  [src]="item.product.thumbnail"
+                  [alt]="item.product.name"
+                  class="h-20 w-20 shrink-0 rounded-xl border border-slate-100 bg-slate-50 object-cover"
+                />
+                <div class="flex min-w-0 flex-1 flex-col">
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="truncate text-sm font-semibold text-slate-900">
+                      {{ item.product.name }}
+                    </h4>
+                    <button
+                      type="button"
+                      (click)="cartService.removeItem(item.id)"
+                      class="text-xs text-slate-400 transition hover:text-rose-600"
+                      title="Remove item"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  @if (item.variant) {
+                    <p class="mt-0.5 text-xs text-slate-500">
+                      {{ item.variant.colorName }}
+                      @if (item.variant.size) {
+                        • {{ item.variant.size }}
+                      }
+                    </p>
+                  }
+                  <div class="mt-auto flex items-center justify-between pt-2">
+                    <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white">
+                      <button
+                        type="button"
+                        (click)="cartService.updateQuantity(item.id, item.quantity - 1)"
+                        class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                      >
+                        −
+                      </button>
+                      <span class="px-2 text-xs font-semibold text-slate-900">
+                        {{ item.quantity }}
+                      </span>
+                      <button
+                        type="button"
+                        (click)="cartService.updateQuantity(item.id, item.quantity + 1)"
+                        class="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <span class="text-sm font-bold text-slate-900">
+                      {{ item.subtotal | currency }}
+                    </span>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Footer -->
+      @if (cartService.items().length > 0) {
+        <div class="border-t border-slate-200 bg-slate-50 px-6 py-4">
+          <!-- Quick Promo -->
+          <div class="mb-3">
+            <div class="flex gap-2">
+              <input
+                type="text"
+                [ngModel]="promoInput()"
+                (ngModelChange)="promoInput.set($event)"
+                placeholder="Promo code (e.g. WELCOME20)"
+                class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs uppercase outline-none focus:border-indigo-500"
+              />
+              <button
+                type="button"
+                (click)="applyPromo()"
+                class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600"
+              >
+                Apply
+              </button>
+            </div>
+            @if (promoMessage(); as msg) {
+              <p
+                class="mt-1 text-[11px] font-medium"
+                [class.text-emerald-600]="msg.ok"
+                [class.text-rose-600]="!msg.ok"
+              >
+                {{ msg.text }}
+              </p>
+            }
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Subtotal</span>
+              <span class="font-semibold text-slate-900">{{ cartService.summary().subtotal | currency }}</span>
+            </div>
+            @if (cartService.summary().discount > 0) {
+              <div class="flex justify-between text-emerald-600">
+                <span>Discount ({{ cartService.summary().appliedCoupon?.code }})</span>
+                <span class="font-semibold">−{{ cartService.summary().discount | currency }}</span>
+              </div>
+            }
+            <div class="flex justify-between text-slate-600">
+              <span>Estimated Shipping</span>
+              <span class="font-semibold text-slate-900">
+                {{ cartService.summary().shippingFee === 0 ? 'FREE' : (cartService.summary().shippingFee | currency) }}
+              </span>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-2 text-sm font-bold text-slate-900">
+              <span>Estimated Total</span>
+              <span>{{ cartService.summary().total | currency }}</span>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              (click)="goToCart()"
+              class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
+            >
+              View Full Cart
+            </button>
+            <button
+              type="button"
+              (click)="goToCheckout()"
+              class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              Checkout →
+            </button>
+          </div>
+        </div>
+      }
+    </aside>
+  </div>
+}

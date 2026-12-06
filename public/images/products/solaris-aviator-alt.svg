@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#16a34a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" rx="36" fill="url(#bg)"/>
+  <circle cx="300" cy="270" r="210" fill="url(#glow)"/>
+  <circle cx="490" cy="110" r="70" fill="#16a34a" opacity="0.08"/>
+  <circle cx="110" cy="490" r="95" fill="#16a34a" opacity="0.06"/>
+  <g filter="url(#shadow)">
+    
+    <rect x="125" y="220" width="150" height="115" rx="34" fill="#0f172a"/>
+    <rect x="325" y="220" width="150" height="115" rx="34" fill="#0f172a"/>
+    <rect x="142" y="236" width="116" height="83" rx="24" fill="#22c55e" opacity="0.85"/>
+    <rect x="342" y="236" width="116" height="83" rx="24" fill="#22c55e" opacity="0.85"/>
+    <path d="M275 255 Q300 235 325 255" fill="none" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
+  
+  </g>
+  <text x="300" y="535" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a" opacity="0.82">Solaris Polarized • Studio View</text>
+  <text x="300" y="564" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="500" fill="#475569" opacity="0.85">Precision Detail & Craftsmanship</text>
+</svg>

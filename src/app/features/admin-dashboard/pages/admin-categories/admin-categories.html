@@ -1,0 +1,67 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900">Categories</h1>
+      <p class="text-sm text-slate-500">Organize store navigation and product taxonomy</p>
+    </div>
+    <button
+      type="button"
+      (click)="showAdd.set(!showAdd())"
+      class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+    >
+      {{ showAdd() ? 'Cancel' : '+ New Category' }}
+    </button>
+  </div>
+
+  @if (showAdd()) {
+    <form (ngSubmit)="create()" class="rounded-3xl border border-indigo-200 bg-white p-6">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Category Name *</label>
+          <input type="text" name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700">Description</label>
+          <input type="text" name="description" [ngModel]="description()" (ngModelChange)="description.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold text-white">Save Category</button>
+      </div>
+    </form>
+  }
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (cat of categoryService.categories(); track cat.id) {
+      <div class="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="flex items-start gap-3">
+          <img [src]="cat.image" [alt]="cat.name" class="h-14 w-14 rounded-2xl bg-slate-50 object-contain" />
+          <div class="min-w-0 flex-1">
+            <h2 class="text-base font-bold text-slate-900">{{ cat.name }}</h2>
+            <p class="mt-0.5 text-xs text-slate-500">{{ cat.description }}</p>
+            <p class="mt-1 text-xs font-semibold text-indigo-600">{{ cat.productCount }} products</p>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold">
+          <button
+            type="button"
+            (click)="categoryService.updateCategory(cat.id, { isActive: !cat.isActive })"
+            class="rounded-full px-2.5 py-0.5"
+            [class.bg-emerald-50]="cat.isActive"
+            [class.text-emerald-700]="cat.isActive"
+            [class.bg-slate-100]="!cat.isActive"
+          >
+            {{ cat.isActive ? 'Active' : 'Hidden' }}
+          </button>
+          <button
+            type="button"
+            (click)="categoryService.deleteCategory(cat.id)"
+            class="text-rose-600 hover:underline"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
